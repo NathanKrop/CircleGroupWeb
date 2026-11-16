@@ -1,5 +1,5 @@
 import Link from "next/link";
-import ContactForm from "@/components/ContactForm";
+import DonationCheckout from "@/components/DonationCheckout";
 
 const principles = [
   ["Transparent stewardship", "Every contribution is tracked, reported and audited. You will always know where your money went."],
@@ -55,16 +55,12 @@ export default function Donate() {
               Ready to make a difference?
             </h2>
             <p className="mt-6 max-w-md text-lg leading-relaxed text-white/75">
-              Fill in the form and our team will reach out with bank transfer details, M-Pesa instructions, or to discuss a larger gift or recurring contribution.
+              Choose an amount and continue to Flutterwave hosted checkout. This test-mode integration will not collect real money.
             </p>
             <div className="mt-10 space-y-5 border-t border-white/15 pt-8">
               <div>
-                <p className="text-xs font-bold uppercase tracking-widest text-white/50">Bank transfer</p>
-                <p className="mt-1 text-sm text-white/80">Details provided on request via email.</p>
-              </div>
-              <div>
-                <p className="text-xs font-bold uppercase tracking-widest text-white/50">M-Pesa / Mobile money</p>
-                <p className="mt-1 text-sm text-white/80">Details provided on request via email.</p>
+                <p className="text-xs font-bold uppercase tracking-widest text-white/50">Payment methods</p>
+                <p className="mt-1 text-sm text-white/80">Available options are shown securely by Flutterwave at checkout.</p>
               </div>
               <div>
                 <p className="text-xs font-bold uppercase tracking-widest text-white/50">Enquiries</p>
@@ -77,17 +73,13 @@ export default function Donate() {
 
           <div className="rounded-[2rem] overflow-hidden bg-white text-ink shadow-soft">
             <div className="bg-sand-light px-8 py-7 sm:px-10">
-              <p className="eyebrow text-leaf">Donation enquiry</p>
-              <h3 className="mt-2 font-display text-3xl leading-tight">Tell us about your gift.</h3>
-              <p className="mt-3 text-sm leading-relaxed text-ink/60">We will respond within 2 business days with payment details.</p>
+              <p className="eyebrow text-leaf">Secure checkout</p>
+              <h3 className="mt-2 font-display text-3xl leading-tight">Make a donation.</h3>
+              <p className="mt-3 text-sm leading-relaxed text-ink/60">Enter your details to open Flutterwave hosted checkout.</p>
             </div>
             <div className="h-px bg-ink/8" />
             <div className="px-8 py-8 sm:px-10">
-              <ContactForm
-                formType="funding"
-                fields={["name", "org", "email", "phone", "message"]}
-                submitLabel="Send donation enquiry"
-              />
+              <DonationCheckout />
             </div>
           </div>
         </div>

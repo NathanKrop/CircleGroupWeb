@@ -21,7 +21,6 @@ const team = [
     members: [
       { name: "Monica Adogo", title: "Psychologist" },
       { name: "Serah Chepkirui", title: "Safeguarding Assistant" },
-      { name: "Stella Kabui", title: "Gender and Safeguarding Intern" },
       { name: "Peter Wambui", title: "MSME Specialist" },
     ],
   },

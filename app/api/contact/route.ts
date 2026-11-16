@@ -5,7 +5,7 @@ import { Resend } from "resend";
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
 const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
 const resendApiKey = process.env.RESEND_API_KEY || "";
-const contactEmail = process.env.CONTACT_EMAIL || "info@circlegroup.co.ke";
+const contactEmail = process.env.CONTACT_EMAIL || "info@circlegroupke.org";
 const fromEmail =
   process.env.RESEND_FROM_EMAIL ||
   "Circle Group <noreply@circlegroupke.org>";
