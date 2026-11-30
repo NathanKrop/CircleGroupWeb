@@ -76,8 +76,8 @@ export default function NewsletterSignup() {
           {status === "saved_without_notification" && (
             <p className="text-sm text-white">
               Your signup was saved, but we could not notify our team. Please email{" "}
-              <a className="underline" href="mailto:info@circlegroup.co.ke">
-                info@circlegroup.co.ke
+              <a className="underline" href="mailto:info@circlegroupke.org">
+                info@circlegroupke.org
               </a>.
             </p>
           )}

@@ -86,13 +86,13 @@ export default function ContactPage() {
                   </a>
                 </li>
                 <li>
-                  <a href="mailto:info@circlegroup.co.ke" className="group flex items-start gap-4">
+                  <a href="mailto:info@circlegroupke.org" className="group flex items-start gap-4">
                     <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-amber/15 text-forest transition group-hover:bg-amber group-hover:text-white">
                       <IconEmail />
                     </span>
                     <div>
                       <p className="text-xs font-bold uppercase tracking-widest text-ink/40">Email</p>
-                      <p className="mt-1 font-semibold text-ink group-hover:text-leaf">info@circlegroup.co.ke</p>
+                      <p className="mt-1 font-semibold text-ink group-hover:text-leaf">info@circlegroupke.org</p>
                     </div>
                   </a>
                 </li>

@@ -21,6 +21,7 @@ export default function ContactForm({
   const [status, setStatus] = useState<
     "idle" | "submitting" | "sent" | "sent_no_confirmation" | "saved_without_notification" | "error"
   >("idle");
+  const [errorMessage, setErrorMessage] = useState("");
   const [formData, setFormData] = useState({
     name: "", org: "", sector: "", email: "", phone: "",
     interest: defaultInterest || "", message: "",
@@ -32,6 +33,7 @@ export default function ContactForm({
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setStatus("submitting");
+    setErrorMessage("");
     try {
       const res = await fetch("/api/contact", {
         method: "POST",
@@ -44,11 +46,16 @@ export default function ContactForm({
           setStatus("saved_without_notification");
           return;
         }
-        throw new Error();
+        setErrorMessage(
+          typeof result.error === "string" ? result.error : "Something went wrong."
+        );
+        setStatus("error");
+        return;
       }
       setStatus(result.confirmationSent === false ? "sent_no_confirmation" : "sent");
       setFormData({ name: "", org: "", sector: "", email: "", phone: "", interest: defaultInterest || "", message: "" });
     } catch {
+      setErrorMessage("We could not connect to the form service.");
       setStatus("error");
     }
   };
@@ -160,7 +167,11 @@ export default function ContactForm({
       {status === "error" && (
         <div className={`flex items-start gap-3 rounded-xl bg-red-50 px-5 py-4 ${wide}`}>
           <span className="mt-0.5 text-base font-bold text-rust">!</span>
-          <p className="text-sm text-rust">Something went wrong. Please email <a href="mailto:info@circlegroup.co.ke" className="font-medium underline">info@circlegroup.co.ke</a>.</p>
+          <p className="text-sm text-rust">
+            {errorMessage} Please email{" "}
+            <a href="mailto:info@circlegroup.co.ke" className="font-medium underline">info@circlegroup.co.ke</a>
+            {" "}if the problem continues.
+          </p>
         </div>
       )}
     </form>

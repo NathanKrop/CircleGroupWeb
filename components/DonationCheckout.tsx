@@ -2,7 +2,11 @@
 
 import { FormEvent, useState } from "react";
 
-export default function DonationCheckout() {
+export default function DonationCheckout({
+  mode,
+}: {
+  mode: "sandbox" | "live" | null;
+}) {
   const [amount, setAmount] = useState(1000);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -69,7 +73,11 @@ export default function DonationCheckout() {
         {submitting ? "Connecting to secure checkout…" : "Continue to secure checkout"}
       </button>
       <p className="text-xs leading-relaxed text-ink/55">
-        Sandbox checkout only. No real payment will be collected in test mode.
+        {mode === "sandbox"
+          ? "Pesapal sandbox mode. No real payment will be collected."
+          : mode === "live"
+            ? "You will complete your payment securely on Pesapal."
+            : "Checkout is currently unavailable."}
       </p>
     </form>
   );

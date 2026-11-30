@@ -72,6 +72,7 @@ recovery codes in the organisation's password manager, not in this repository.
   administrators, but are no longer readable through the API by every signed-in
   user.
 - The contact API saves submissions to `contact_leads`, notifies
-  `CONTACT_EMAIL`, sets notification Reply-To to the submitter, and sends a
-  separate confirmation to the submitter.
+  `CONTACT_EMAIL` (defaults to `info@circlegroup.co.ke`), sets notification
+  Reply-To to the submitter, and sends a separate confirmation to the submitter.
+  It uses the Supabase anon key with the schema's insert-only contact policy.
 - Add approved team biographies and any outstanding partner logos when supplied.

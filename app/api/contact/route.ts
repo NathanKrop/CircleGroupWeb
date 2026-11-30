@@ -3,9 +3,9 @@ import { createClient } from "@supabase/supabase-js";
 import { Resend } from "resend";
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
-const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
+const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
 const resendApiKey = process.env.RESEND_API_KEY || "";
-const contactEmail = process.env.CONTACT_EMAIL || "info@circlegroupke.org";
+const contactEmail = process.env.CONTACT_EMAIL || "info@circlegroup.co.ke";
 const fromEmail =
   process.env.RESEND_FROM_EMAIL ||
   "Circle Group <noreply@circlegroupke.org>";
@@ -44,9 +44,17 @@ export async function POST(request: Request) {
         ? formType
         : "contact";
 
+    if (!supabaseUrl || !supabaseAnonKey) {
+      console.error("Contact form storage error: Supabase URL or anon key is not configured");
+      return NextResponse.json(
+        { error: "The contact form is temporarily unavailable. Please email info@circlegroup.co.ke." },
+        { status: 503 }
+      );
+    }
+
     // 1. Insert into Supabase
-    const supabase = createClient(supabaseUrl, supabaseServiceKey);
-    const { data, error } = await supabase
+    const supabase = createClient(supabaseUrl, supabaseAnonKey);
+    const { error } = await supabase
       .from("contact_leads")
       .insert([
         {
@@ -57,9 +65,7 @@ export async function POST(request: Request) {
           phone: phone || null,
           message: [interest && `Interest: ${interest}`, sector && `Industry/Sector: ${sector}`, message].filter(Boolean).join("\n") || null,
         },
-      ])
-      .select()
-      .single();
+      ]);
 
     if (error) {
       console.error("Supabase insert error:", error);
@@ -141,7 +147,6 @@ export async function POST(request: Request) {
 
     return NextResponse.json({
       success: true,
-      id: data.id,
       confirmationSent: !confirmationError,
     });
   } catch (err) {

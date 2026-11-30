@@ -1,15 +1,15 @@
 import { NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
+import { getPesapalAccessToken, getPesapalConfig } from "@/lib/pesapal";
 
 export const runtime = "nodejs";
 
 export async function POST(request: Request) {
-  const secretKey = process.env.FLW_SECRET_KEY;
+  const config = getPesapalConfig();
 
-  // This endpoint is intentionally limited to sandbox credentials.
-  if (!secretKey?.startsWith("FLWSECK_TEST-")) {
+  if (!config) {
     return NextResponse.json(
-      { error: "Flutterwave test credentials are not configured" },
+      { error: "Pesapal checkout is not configured for the selected mode" },
       { status: 503 }
     );
   }
@@ -38,43 +38,53 @@ export async function POST(request: Request) {
     );
   }
 
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || new URL(request.url).origin;
-  const txRef = `circle-donation-${randomUUID()}`;
+  const merchantReference = `circle-donation-${randomUUID()}`;
+  const [firstName, ...lastNameParts] = name.split(/\s+/);
 
   try {
-    const response = await fetch("https://api.flutterwave.com/v3/payments", {
+    const token = await getPesapalAccessToken(config);
+    const response = await fetch(`${config.apiBaseUrl}/api/Transactions/SubmitOrderRequest`, {
       method: "POST",
       headers: {
-        Authorization: `Bearer ${secretKey}`,
+        Authorization: `Bearer ${token}`,
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        tx_ref: txRef,
+        id: merchantReference,
         amount,
         currency: "KES",
-        redirect_url: new URL("/donate/complete", siteUrl).toString(),
-        customer: { name, email },
-        customizations: {
-          title: "Circle Group Donation",
-          description: "Support Circle Group's work",
+        description: "Circle Group donation",
+        callback_url: new URL("/donate/complete", config.siteUrl).toString(),
+        notification_id: config.ipnId,
+        billing_address: {
+          email_address: email,
+          first_name: firstName,
+          last_name: lastNameParts.join(" ") || firstName,
+          country_code: "KE",
         },
       }),
       cache: "no-store",
     });
 
-    const result = await response.json();
-    const checkoutUrl = result?.data?.link;
-    if (!response.ok || result?.status !== "success" || typeof checkoutUrl !== "string") {
-      console.error("Flutterwave checkout creation failed:", result?.message || response.status);
+    const result = (await response.json()) as { redirect_url?: unknown };
+    const checkoutUrl =
+      typeof result.redirect_url === "string" ? new URL(result.redirect_url) : null;
+    if (
+      !response.ok ||
+      !checkoutUrl ||
+      checkoutUrl.protocol !== "https:" ||
+      checkoutUrl.hostname !== new URL(config.apiBaseUrl).hostname
+    ) {
+      console.error("Pesapal checkout creation failed with HTTP", response.status);
       return NextResponse.json(
         { error: "Could not start checkout. Please try again." },
         { status: 502 }
       );
     }
 
-    return NextResponse.json({ checkoutUrl });
+    return NextResponse.json({ checkoutUrl: checkoutUrl.toString() });
   } catch (error) {
-    console.error("Flutterwave checkout request failed:", error);
+    console.error("Pesapal checkout request failed:", error);
     return NextResponse.json(
       { error: "Could not connect to checkout. Please try again." },
       { status: 502 }

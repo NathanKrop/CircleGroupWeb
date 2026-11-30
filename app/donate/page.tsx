@@ -1,5 +1,8 @@
 import Link from "next/link";
 import DonationCheckout from "@/components/DonationCheckout";
+import { getPesapalMode } from "@/lib/pesapal";
+
+export const dynamic = "force-dynamic";
 
 const principles = [
   ["Transparent stewardship", "Every contribution is tracked, reported and audited. You will always know where your money went."],
@@ -8,6 +11,8 @@ const principles = [
 ];
 
 export default function Donate() {
+  const paymentMode = getPesapalMode();
+
   return (
     <>
       {/* Hero */}
@@ -55,17 +60,17 @@ export default function Donate() {
               Ready to make a difference?
             </h2>
             <p className="mt-6 max-w-md text-lg leading-relaxed text-white/75">
-              Choose an amount and continue to Flutterwave hosted checkout. This test-mode integration will not collect real money.
+              Choose an amount and continue to secure Pesapal checkout.
             </p>
             <div className="mt-10 space-y-5 border-t border-white/15 pt-8">
               <div>
                 <p className="text-xs font-bold uppercase tracking-widest text-white/50">Payment methods</p>
-                <p className="mt-1 text-sm text-white/80">Available options are shown securely by Flutterwave at checkout.</p>
+                <p className="mt-1 text-sm text-white/80">Available options are shown securely by Pesapal at checkout.</p>
               </div>
               <div>
                 <p className="text-xs font-bold uppercase tracking-widest text-white/50">Enquiries</p>
-                <a href="mailto:info@circlegroup.co.ke" className="mt-1 block text-sm text-amber hover:underline">
-                  info@circlegroup.co.ke
+                <a href="mailto:info@circlegroupke.org" className="mt-1 block text-sm text-amber hover:underline">
+                  info@circlegroupke.org
                 </a>
               </div>
             </div>
@@ -75,11 +80,11 @@ export default function Donate() {
             <div className="bg-sand-light px-8 py-7 sm:px-10">
               <p className="eyebrow text-leaf">Secure checkout</p>
               <h3 className="mt-2 font-display text-3xl leading-tight">Make a donation.</h3>
-              <p className="mt-3 text-sm leading-relaxed text-ink/60">Enter your details to open Flutterwave hosted checkout.</p>
+              <p className="mt-3 text-sm leading-relaxed text-ink/60">Enter your details to open Pesapal hosted checkout.</p>
             </div>
             <div className="h-px bg-ink/8" />
             <div className="px-8 py-8 sm:px-10">
-              <DonationCheckout />
+              <DonationCheckout mode={paymentMode} />
             </div>
           </div>
         </div>

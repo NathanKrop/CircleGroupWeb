@@ -38,7 +38,7 @@ const privacySections: { title: string; content: ReactNode }[] = [
           Commissioner of Kenya.
         </p>
         <ul className="list-disc space-y-1 pl-6">
-          <li>Email: <a className="underline" href="mailto:info@circlegroup.co.ke">info@circlegroup.co.ke</a></li>
+          <li>Email: <a className="underline" href="mailto:info@circlegroupke.org">info@circlegroupke.org</a></li>
           <li>Phone: <a className="underline" href="tel:+254181094157">+254 181 094 157</a></li>
           <li>Address: Nairobi, Kenya</li>
         </ul>
@@ -258,7 +258,7 @@ const privacySections: { title: string; content: ReactNode }[] = [
         </ul>
         <p>
           To exercise any of these rights, write to{" "}
-          <a className="underline" href="mailto:info@circlegroup.co.ke">info@circlegroup.co.ke</a>.
+          <a className="underline" href="mailto:info@circlegroupke.org">info@circlegroupke.org</a>.
           Please include your full name and the contact details you used when you
           gave us the information, so that we can verify your identity before we
           act. We will respond within the period set out in the Act.
@@ -355,7 +355,7 @@ export default function Policies() {
           </div>
           <p className="mt-10 border-t border-ink/10 pt-6 text-sm text-ink/60">
             Circle Group | Nairobi, Kenya |{" "}
-            <a className="underline" href="mailto:info@circlegroup.co.ke">info@circlegroup.co.ke</a>
+            <a className="underline" href="mailto:info@circlegroupke.org">info@circlegroupke.org</a>
             {" | "}
             <a className="underline" href="tel:+254181094157">+254 181 094 157</a>
           </p>

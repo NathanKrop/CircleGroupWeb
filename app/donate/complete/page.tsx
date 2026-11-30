@@ -1,47 +1,51 @@
+import { getPesapalAccessToken, getPesapalConfig } from "@/lib/pesapal";
+
 type SearchParams = {
-  status?: string;
-  transaction_id?: string;
-  tx_ref?: string;
+  OrderTrackingId?: string;
+  OrderMerchantReference?: string;
 };
 
-type VerifyResult = {
-  status?: string;
-  data?: {
-    status?: string;
-    tx_ref?: string;
-    currency?: string;
-    amount?: number;
-  };
+type PesapalTransaction = {
+  status_code?: number;
+  merchant_reference?: string;
+  currency?: string;
+  amount?: number;
 };
 
 async function verifyPayment(
-  transactionId?: string,
-  txRef?: string
-): Promise<{ amount: number } | null> {
-  const secretKey = process.env.FLW_SECRET_KEY;
-  if (!secretKey?.startsWith("FLWSECK_TEST-") || !transactionId || !txRef) return null;
+  orderTrackingId?: string,
+  merchantReference?: string
+): Promise<{ amount: number; mode: "sandbox" | "live" } | null> {
+  const config = getPesapalConfig();
+  if (
+    !config ||
+    !orderTrackingId ||
+    !merchantReference ||
+    !/^circle-donation-[0-9a-f-]{36}$/.test(merchantReference)
+  ) {
+    return null;
+  }
 
   try {
+    const token = await getPesapalAccessToken(config);
     const response = await fetch(
-      `https://api.flutterwave.com/v3/transactions/${encodeURIComponent(transactionId)}/verify`,
+      `${config.apiBaseUrl}/api/Transactions/GetTransactionStatus?orderTrackingId=${encodeURIComponent(orderTrackingId)}`,
       {
-        headers: { Authorization: `Bearer ${secretKey}` },
+        headers: { Authorization: `Bearer ${token}` },
         cache: "no-store",
       }
     );
     if (!response.ok) return null;
-    const result = (await response.json()) as VerifyResult;
-    const payment = result.data;
+    const payment = (await response.json()) as PesapalTransaction;
     if (
-      result.status !== "success" ||
-      payment?.status !== "successful" ||
-      payment.tx_ref !== txRef ||
-      payment.currency !== "KES" ||
+      payment.status_code !== 1 ||
+      payment.merchant_reference !== merchantReference ||
+      payment.currency?.toUpperCase() !== "KES" ||
       typeof payment.amount !== "number"
     ) {
       return null;
     }
-    return { amount: payment.amount };
+    return { amount: payment.amount, mode: config.mode };
   } catch {
     return null;
   }
@@ -52,9 +56,10 @@ export default async function DonationComplete({
 }: {
   searchParams: SearchParams;
 }) {
-  const payment = searchParams.status === "successful"
-    ? await verifyPayment(searchParams.transaction_id, searchParams.tx_ref)
-    : null;
+  const payment = await verifyPayment(
+    searchParams.OrderTrackingId,
+    searchParams.OrderMerchantReference
+  );
 
   return (
     <main className="page-intro min-h-[65vh] px-6 py-24">
@@ -64,14 +69,14 @@ export default async function DonationComplete({
           <>
             <h1 className="mt-4 font-display text-4xl text-forest">Thank you for your support.</h1>
             <p className="mt-5 text-ink/70">
-              Flutterwave confirmed your KES {payment.amount.toLocaleString()} test donation. This was a sandbox transaction; no real money was collected.
+              Pesapal confirmed your KES {payment.amount.toLocaleString()} {payment.mode === "sandbox" ? "sandbox donation. No real money was collected." : "donation."}
             </p>
           </>
         ) : (
           <>
             <h1 className="mt-4 font-display text-4xl text-forest">Payment not confirmed.</h1>
             <p className="mt-5 text-ink/70">
-              We could not verify a successful test payment. If you cancelled checkout, no payment was made. You can return to the donation page and try again.
+              We could not verify a completed payment. If you cancelled checkout or the payment is still processing, no donation has been confirmed. You can return to the donation page and try again.
             </p>
           </>
         )}

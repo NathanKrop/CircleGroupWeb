@@ -56,7 +56,7 @@ export default function Footer() {
             <h3 className="eyebrow text-white/80">Find Us</h3>
             <ul className="mt-5 space-y-3 text-sm text-white/85">
               <li>Nairobi, Kenya</li>
-              <li><a href="mailto:info@circlegroup.co.ke">info@circlegroup.co.ke</a></li>
+              <li><a href="mailto:info@circlegroupke.org">info@circlegroupke.org</a></li>
               <li><a href="tel:+254181094157">+254 181 094 157</a></li>
             </ul>
             <div className="mt-6 flex gap-3">
