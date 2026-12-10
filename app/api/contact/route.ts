@@ -44,19 +44,14 @@ export async function POST(request: Request) {
         ? formType
         : "contact";
 
+    // Persist the enquiry, but keep trying to notify the team if Supabase is
+    // unavailable or its insert policy/schema needs attention.
+    let submissionSaved = false;
     if (!supabaseUrl || !supabaseAnonKey) {
       console.error("Contact form storage error: Supabase URL or anon key is not configured");
-      return NextResponse.json(
-        { error: "The contact form is temporarily unavailable. Please email info@circlegroup.co.ke." },
-        { status: 503 }
-      );
-    }
-
-    // 1. Insert into Supabase
-    const supabase = createClient(supabaseUrl, supabaseAnonKey);
-    const { error } = await supabase
-      .from("contact_leads")
-      .insert([
+    } else {
+      const supabase = createClient(supabaseUrl, supabaseAnonKey);
+      const { error } = await supabase.from("contact_leads").insert([
         {
           form_type: normalizedFormType,
           name: name || null,
@@ -67,20 +62,21 @@ export async function POST(request: Request) {
         },
       ]);
 
-    if (error) {
-      console.error("Supabase insert error:", error);
-      return NextResponse.json(
-        { error: "Failed to save submission" },
-        { status: 500 }
-      );
+      if (error) {
+        console.error("Supabase insert error:", error);
+      } else {
+        submissionSaved = true;
+      }
     }
 
     if (!resendApiKey) {
       console.error("Contact form email error: RESEND_API_KEY is not configured");
       return NextResponse.json(
         {
-          error: "Submission was saved, but email delivery is not configured",
-          submissionSaved: true,
+          error: submissionSaved
+            ? "Submission was saved, but email delivery is not configured"
+            : "Email delivery is not configured and the submission could not be saved. Please email info@circlegroup.co.ke.",
+          submissionSaved,
         },
         { status: 503 }
       );
@@ -111,8 +107,10 @@ export async function POST(request: Request) {
       console.error("Resend staff notification error:", notificationError);
       return NextResponse.json(
         {
-          error: "Submission was saved, but the team could not be notified",
-          submissionSaved: true,
+          error: submissionSaved
+            ? "Submission was saved, but the team could not be notified"
+            : "The team could not be notified and the submission could not be saved. Please email info@circlegroup.co.ke.",
+          submissionSaved,
         },
         { status: 502 }
       );
@@ -147,6 +145,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({
       success: true,
+      submissionSaved,
       confirmationSent: !confirmationError,
     });
   } catch (err) {
