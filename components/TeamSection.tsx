@@ -16,7 +16,7 @@ const team = [
   },
   {
     name: "Stellah Serem",
-    title: "Program Manager",
+    title: "Director I Programs Lead",
     image: "/img/Team/Stellah Serem - Program Manager.jpg",
     members: [
       { name: "Monica Adogo", title: "Psychologist" },
@@ -26,7 +26,7 @@ const team = [
   },
   {
     name: "Lidemta Ireri",
-    title: "Journalizing and MERL Manager",
+    title: "Director I Learning & Impact Lead",
     image: "/img/Team/Lidemta Ireri - Journalizing and MERL Manager.jpg",
     members: [
       { name: "Pauline Anyona", title: "MERL Officer" },
@@ -39,17 +39,16 @@ const team = [
   },
   {
     name: "Naom Oganga",
-    title: "HR Manager",
+    title: "Director I People & Organizational Development Lead",
     image: "/img/Team/Naom Oganga - HR Manager.jpg",
     members: [
       { name: "Sharon Juma-Onderi", title: "HR & Payroll Officer" },
-      { name: "Esther Kimanzi", title: "Core Program Coordinator" },
       { name: "Maximine Oluoch", title: "HR Administrative Assistant" },
     ],
   },
   {
     name: "Asmahan Pogal",
-    title: "Mentoring Program Manager",
+    title: "Director I Partnership & Sustainability Lead",
     image: "/img/Team/Asmahan Pogal - Mentoring Program Manager.jpg",
     members: [
       { name: "Wambui Mbuthia", title: "Digital Communication Specialist" },
